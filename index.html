@@ -64,7 +64,7 @@ async function jpeg(url){
  const canvas=document.createElement('canvas'),k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
  canvas.width=Math.max(1,Math.round(img.naturalWidth*k));canvas.height=Math.max(1,Math.round(img.naturalHeight*k));
  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
- return canvas.toDataURL('image/jpeg',.76)
+ const foto=canvas.toDataURL('image/jpeg',.76);return foto.length>1400000?canvas.toDataURL('image/jpeg',.55):foto
 }
 $('send').onclick=async()=>{
  if(!payload||$('send').disabled)return;
@@ -72,7 +72,7 @@ $('send').onclick=async()=>{
  const state=$('status');state.textContent='Meldung wird vorbereitet …';
  try{
  const fotos=[];for(const url of pics)fotos.push(await jpeg(url));
- if(fotos.some(f=>f.length>2000000))throw Error();
+ if(fotos.some(f=>f.length>1400000))throw Error();
  vorgang ||= crypto.randomUUID();
  state.textContent='Wird übertragen …';
  const f=document.createElement('form'),x=document.createElement('input');f.method='post';f.action='https://script.google.com/macros/s/AKfycbztF2SkigYXYXjlddGuvgun1u4ge90GDPhlnv3jCrdD7UCmh3uEgkctWjOTFA6J5DiYdA/exec';x.type='hidden';x.name='meldung';x.value=JSON.stringify({...payload,fotos,vorgang,version:'SGU2'});f.append(x);document.body.append(f);f.submit();
