@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>SGU-Meldung · Vorschau</title>
+<title>SGU-Meldung</title>
 <style>[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:#edf3f7;color:#102e47;font:16px/1.45 system-ui}header{background:#003962;color:white;border-bottom:5px solid #ffca28}main,header div{max-width:680px;margin:auto;padding:20px}header div{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:1px}small{background:#ffdb65;color:#263342;padding:5px 10px;border-radius:6px;font-size:12px}h1{font-size:29px;margin:0}p{margin:5px 0 15px;color:#425b70}section{padding:18px;background:white;border-radius:14px;margin:16px 0;box-shadow:0 2px 6px #00396211}h2{font-size:19px;margin:0 0 12px;color:#004976}label{display:block;font-weight:600;margin:12px 0 4px}input,select,textarea,button{display:block;width:100%;min-width:0;font:inherit;font-weight:400;border:1px solid #9db1c1;border-radius:8px;padding:11px;background:white;color:inherit;margin-top:5px}input[type=checkbox]{width:21px;height:21px;accent-color:#00528a;margin:0;flex:none}.check{display:flex;align-items:center;gap:9px;min-height:44px;margin:3px 0;font-weight:500}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid label{min-width:0}button{background:#004976;color:white;font-weight:700;cursor:pointer;border:none}button.secondary{color:#004976;background:#e1edf6}img{width:100%;height:130px;object-fit:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}textarea{resize:vertical}input:focus,select:focus,textarea:focus,button:focus{outline:3px solid #e7ae22}#photos{display:grid;grid-template-columns:1fr 1fr;gap:10px}#msg{color:#a32b18} @media(max-width:460px){main{padding:12px}section{padding:13px}.grid{grid-template-columns:1fr;gap:0}}
 #brand{font-size:13px;letter-spacing:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#brand img{width:auto;height:auto;max-width:132px;max-height:46px;background:white;border-radius:4px;padding:4px}header div{gap:10px}header small{flex:none}</style>
-<header><div><span id="brand">Sicherheit · Gesundheit · Umwelt</span> <small>TEST</small></div></header>
-<main><h1>SGU-Meldung</h1><p>Bitte nur mit erfundenen Angaben testen. Testversand an HSE mit PDF und Eintrag im Testregister.</p>
+<header><div><span id="brand">Sicherheit · Gesundheit · Umwelt</span> </div></header>
+<main><h1>SGU-Meldung</h1><p>Bei akuter Gefahr sofort die Arbeit unterbrechen und die Führungskraft informieren. Die App ersetzt keinen Notruf.</p>
 <form id="report" autocomplete="off">
 <section><h2>01 &nbsp; Was ist passiert?</h2>
 <label>Art der Meldung<select id="kind" required><option value="">Bitte auswählen</option><option>Beinaheunfall</option><option>Unsicherer Zustand</option><option>Unsicheres Verhalten</option><option>Verbesserungsvorschlag</option></select></label>
@@ -25,8 +25,8 @@
 <p id="hint">Achte darauf, dass dich auch Fotos und Freitext nicht erkennbar machen.</p>
 <label id="identity" hidden>Name und Kontakt (freiwillig)<input id="person" disabled maxlength="200"></label></section>
 <button>Meldung prüfen</button></form>
-<section id="review" hidden><h2 tabindex="-1" id="heading">Vorschau · nicht versendet</h2><pre id="result"></pre><p role="status" id="status"></p><button id="send">Testmeldung absenden</button><button class="secondary" id="edit">Angaben ändern</button><button class="secondary" id="clear">Testdaten löschen</button></section>
-</main>
+<section id="review" hidden><h2 tabindex="-1" id="heading">Vorschau · nicht versendet</h2><pre id="result"></pre><p role="status" id="status"></p><button id="send">Meldung absenden</button><button class="secondary" id="edit">Angaben ändern</button><button class="secondary" id="clear">Eingaben löschen</button></section>
+<p style="font-size:14px">Deine Meldung geht zentral an HSE. Die Verarbeitung erfolgt über Google Apps Script, Drive und Sheets. Bitte keine sensiblen persönlichen Angaben oder erkennbaren Personen auf Fotos übermitteln.</p></main>
 <script>
 const $=id=>document.getElementById(id), val=id=>$(id).value.trim();
 const sites={'Felbermayr Deutschland':['Krefeld – Hafen','Krefeld – Bühne & Stapler','Krefeld – Engineered Solutions','Memmingen – Schwertransport','Nürnberg – Schwertransport','Lausitz – Kran & Bühne'],Wimmer:['Leipzig','Dresden','Sulzemoos'],Hagn:['Süd – Sulzemoos','Süd – Osterhofen','Ost – Berlin','Landshut'],Domarin:['Gesamt']};
@@ -69,14 +69,14 @@ async function jpeg(url){
 $('send').onclick=async()=>{
  if(!payload||$('send').disabled)return;
  $('send').disabled=$('edit').disabled=$('clear').disabled=true;
- const state=$('status');state.textContent='Testmeldung wird vorbereitet …';
+ const state=$('status');state.textContent='Meldung wird vorbereitet …';
  try{
  const fotos=[];for(const url of pics)fotos.push(await jpeg(url));
  if(fotos.some(f=>f.length>2000000))throw Error();
  vorgang ||= crypto.randomUUID();
  state.textContent='Wird übertragen …';
- const f=document.createElement('form'),x=document.createElement('input');f.method='post';f.action='https://script.google.com/macros/s/AKfycbztF2SkigYXYXjlddGuvgun1u4ge90GDPhlnv3jCrdD7UCmh3uEgkctWjOTFA6J5DiYdA/exec';x.type='hidden';x.name='meldung';x.value=JSON.stringify({...payload,fotos,vorgang});f.append(x);document.body.append(f);f.submit();
- }catch{state.textContent='Nicht gesendet. Web-App öffnen oder mit einem kleineren Foto versuchen.';$('send').disabled=$('edit').disabled=$('clear').disabled=false}
+ const f=document.createElement('form'),x=document.createElement('input');f.method='post';f.action='https://script.google.com/macros/s/AKfycbztF2SkigYXYXjlddGuvgun1u4ge90GDPhlnv3jCrdD7UCmh3uEgkctWjOTFA6J5DiYdA/exec';x.type='hidden';x.name='meldung';x.value=JSON.stringify({...payload,fotos,vorgang,version:'SGU2'});f.append(x);document.body.append(f);f.submit();
+ }catch{state.textContent='Nicht gesendet. Bitte Angaben prüfen oder ein kleineres Foto verwenden.';$('send').disabled=$('edit').disabled=$('clear').disabled=false}
 };
 </script></html>
 
